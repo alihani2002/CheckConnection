@@ -1,0 +1,52 @@
+﻿@model PingDataDetailsViewModel
+
+<h2>Device Details</h2>
+
+<div class="card p-3 mb-4">
+    <h4>@Model.PingData.Name</h4>
+    <p><strong>IP Address:</strong> @Model.PingData.IPAddress</p>
+    <p>
+        <strong>Status:</strong>
+        @if (Model.PingData.IsConnected)
+        {
+            <span class="text-success">Connected</span>
+        }
+        else
+        {
+            <span class="text-danger">Disconnected</span>
+        }
+    </p>
+</div>
+
+<h3>Connection Logs</h3>
+
+@if (Model.Logs.Any())
+{
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>#</th>
+                <th>Start (Disconnected)</th>
+                <th>End (Restored)</th>
+                <th>Duration</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var log in Model.Logs)
+            {
+                <tr>
+                    <td>@log.Id</td>
+                    <td>@log.StartDate.ToString("g")</td>
+                    <td>@(log.EndDate?.ToString("g") ?? "Still Down")</td>
+                    <td>
+                        @(log.Duration?.ToString(@"hh\:mm\:ss") ?? "-")
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p class="text-muted">No logs recorded yet for this device.</p>
+}

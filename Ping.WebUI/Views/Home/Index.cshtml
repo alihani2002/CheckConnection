@@ -1,0 +1,163 @@
+﻿@model IEnumerable<Ping.Domain.Entities.PingData>
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<!-- 🔹 Main Page -->
+<div id="main-content" style="display:none;">
+    <div class="text-center mb-4">
+        <img src="~/Images/LOGO.png" alt="Army Services Logo" class="img-fluid my-4" style="max-height:200px;" />
+        <h1 class="display-5 fw-bold">منظومة فحص الاتصال - إدارة التجنيد والتعبئة</h1>
+        <p class="text-muted">عرض حالة الاتصال لجميع الأجهزة المسجلة</p>
+    </div>
+
+    <div class="container">
+        @if (Model == null || !Model.Any())
+        {
+            <div class="alert alert-warning text-center">
+                لا توجد أجهزة مسجلة حتى الآن.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive shadow-lg rounded-4">
+                <table class="table table-hover align-middle text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>الاسم</th>
+                            <th>عنوان IP</th>
+                            <th>حالة الاتصال</th>
+                            <th>آخر تحديث</th>
+                            <th>الإجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr class="@(item.IsConnected ? "table-success" : "table-danger")">
+                                <td>@item.Name</td>
+                                <td>@item.IPAddress</td>
+                                <td>
+                                    @if (item.IsConnected)
+                                    {
+                                        <span class="badge bg-success px-3 py-2">🟢 متصل</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger px-3 py-2">🔴 غير متصل</span>
+                                    }
+                                </td>
+                                <td>@item.LastUpdatedOn?.ToString("yyyy/MM/dd HH:mm")</td>
+                                <td>
+                                    <a asp-controller="PingData" asp-action="Details" asp-route-id="@item.Id"
+                                       class="btn btn-outline-info btn-sm">
+                                        عرض التفاصيل
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- 🔵 Loading Screen -->
+<div id="loading-screen" class="loading-overlay d-flex justify-content-center align-items-center">
+    <div class="loader-container text-center">
+        <div class="circle-loader mb-3">
+            <img src="~/Images/LOGO.png" alt="Loading Logo" class="loader-logo" />
+        </div>
+        <p class="text-light fw-bold mt-3">جارٍ الفحص...</p>
+    </div>
+</div>
+
+<!-- 🔸 Loader Logic -->
+<script>
+    const loader = document.getElementById('loading-screen');
+    const content = document.getElementById('main-content');
+
+    // ✅ Show loader on first load immediately
+    document.addEventListener("DOMContentLoaded", function () {
+        loader.style.display = 'flex';
+        loader.style.opacity = '1';
+        content.style.display = 'none';
+    });
+
+    // ✅ Hide loader when fully loaded
+    window.addEventListener('load', function () {
+        loader.style.opacity = '0';
+        setTimeout(() => {
+            loader.style.display = 'none'; // 🟢 Removes the overlay completely (page clickable)
+            content.style.display = 'block';
+        }, 400);
+    });
+
+    // ✅ Show loader before reload
+    window.addEventListener('beforeunload', function () {
+        loader.style.display = 'flex';
+        loader.style.opacity = '1';
+        content.style.display = 'none';
+    });
+
+    // ✅ Auto reload every 60 seconds with loader
+    setInterval(function () {
+        loader.style.display = 'flex';
+        loader.style.opacity = '1';
+        content.style.display = 'none';
+        setTimeout(() => {
+            location.reload();
+        }, 400);
+    }, 60000);
+</script>
+
+<!-- 🔹 Loader Style -->
+<style>
+    .loading-overlay {
+/*         position: fixed;
+ */        inset: 0;
+        background-color: white;
+        z-index: 9999;
+        transition: opacity 0.4s ease;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .loader-container {
+        text-align: center;
+    }
+
+    .circle-loader {
+        position: relative;
+        width: 180px;
+        height: 180px;
+        border: 8px solid rgba(255, 255, 255, 0.15);
+        border-top: 8px solid #198754; /* ✅ Army green */
+        border-radius: 50%;
+        animation: spin 1.5s linear infinite;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+    }
+
+    .loader-logo {
+        width: 85px;
+        height: auto;
+        border-radius: 50%;
+    }
+
+    @@keyframes spin {
+        0%
+
+    {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+
+    }
+</style>
